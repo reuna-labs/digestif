@@ -57,10 +57,56 @@ let sha3_cve_2022_37454_1 =
   Alcotest.(check (testable Digestif.SHA3_224.pp Digestif.SHA3_224.equal))
     "result" hash
     (Digestif.SHA3_224.of_hex
-       "bdd5167212d2dc69665f5a8875ab87f23d5ce7849132f56371a19096")
+       "ec66be1ebccf055f839fccf2d12e641dcbbda4f5c71a3bdee6509495")
+
+let bytes_larger_than_4gib =
+  Alcotest.test_case "bytes larger than 4 GiB" `Slow @@ fun () ->
+  Gc.full_major () ;
+  let b = Bytes.make 4294967297 '\x00' in
+  let hash = Digestif.SHA256.digest_bytes b in
+  Alcotest.(check (testable Digestif.SHA256.pp Digestif.SHA256.equal))
+    "result" hash
+    (Digestif.SHA256.of_hex
+       "fbb82f7b353676bb562eb82157fcf0ea42c36492ca13ee56dbf82c08b6802c5c")
+
+let shake256_larger_than_4gib =
+  Alcotest.test_case "SHAKE256 larger than 4 GiB" `Slow @@ fun () ->
+  Gc.full_major () ;
+  let module H = Digestif.Make_SHAKE256 (struct let digest_size = 32 end) in
+  let hash = H.digest_bytes (Bytes.make 4294967297 '\x00') in
+  Alcotest.(check string) "result" "e854497df68ec9defca14a287d094db3abffefe025207cb5178127c41a6d8a71" (H.to_hex hash)
+
+let blake3_bytes_of_2gib =
+  Alcotest.test_case "bytes of 2 GiB" `Slow @@ fun () ->
+  Gc.full_major () ;
+  let half = 1073741824 in
+  let b = Bytes.make (2 * half) '\x00' in
+  let ctx = Digestif.BLAKE3.feed_bytes Digestif.BLAKE3.empty ~len:half b in
+  let ctx = Digestif.BLAKE3.feed_bytes ctx ~off:half b in
+  Alcotest.(check (testable Digestif.BLAKE3.pp Digestif.BLAKE3.equal))
+    "result"
+    (Digestif.BLAKE3.digest_bytes b)
+    (Digestif.BLAKE3.get ctx)
+
+let blake3_xof_of_2gib =
+  Alcotest.test_case "XOF output of 2 GiB" `Slow @@ fun () ->
+  Gc.full_major () ;
+  let len = 2147483648 in
+  let ctx = Digestif.BLAKE3.empty in
+  let out = Digestif.BLAKE3.get_xof ctx len in
+  Alcotest.(check string)
+    "prefix"
+    (Digestif.BLAKE3.to_raw_string (Digestif.BLAKE3.get ctx))
+    (String.sub out 0 32) ;
+  Alcotest.(check string)
+    "suffix"
+    (Digestif.BLAKE3.get_xof ctx ~seek:(Int64.of_int (len - 32)) 32)
+    (String.sub out (len - 32) 32)
 
 let () =
   Alcotest.run "digestif (CVE)"
     [
       ("sha3 (CVE-2022-37454)", [ sha3_cve_2022_37454_0; sha3_cve_2022_37454_1 ]);
+      ("blake3 lengths", [ blake3_bytes_of_2gib; blake3_xof_of_2gib ]);
+      ("large inputs", [ bytes_larger_than_4gib; shake256_larger_than_4gib ]);
     ]

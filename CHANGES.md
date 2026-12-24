@@ -1,9 +1,9 @@
-## v1.4.1+reuna1 (Reuna, unreleased)
+## v1.4.2+reuna1 (Reuna, unreleased)
 
-Upstream v1.4.1 plus the Reuna additions below.  The `+reuna1` label orders
-this above upstream's `1.4.1` and below any later upstream release, which is
-what opam needs to see for a fork carrying 1.4.1 and more; `1.4.1~...` would
-order below upstream's 1.4.1 and fail `digestif >= 1.4.1`.
+Upstream v1.4.2 plus the Reuna additions below.  The `+reuna1` label orders
+this above upstream's `1.4.2` and below any later upstream release, which is
+what opam needs to see for a fork carrying 1.4.2 and more; `1.4.2~...` would
+order below upstream's 1.4.2 and fail `digestif >= 1.4.2`.
 
 - Add digestif.keccak-f1600: an in-place, 200-byte raw permutation API
   reusing the C SHA-3 kernel for duplex protocols.
@@ -29,6 +29,12 @@ order below upstream's 1.4.1 and fail `digestif >= 1.4.1`.
   Note: the pure-OCaml backend (`digestif.ocaml`) additions are hand-written
   and have not been audited for constant-time behaviour; they are validated
   against test vectors only.  `digestif.c` remains the default implementation.
+
+### v1.4.2 2026-11-09 Paris (France)
+
+- Fix BLAKE3 C stubs and int cast (@torinnd, @dinosaure, #188)
+- Fix when we digest large chunks (@torinnd, @dinosaure, #187)
+- Fix `consistent_of_hex` function and whitespaces (@torinnd, @dinosaure, #189)
 
 ### v1.4.1 2026-10-16 Nantes (France)
 
