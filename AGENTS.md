@@ -28,7 +28,7 @@ pin, not as a path dependency.
 ## Design docs
 
 - `../../vault/Reuna/SDD/` — component design documents
-- `../../vault/Reuna/Platryx HLD.md` — how the components fit together
+- `../../vault/Reuna/Reuna HLD.md` — how the components fit together
 
 ## Helper toolkits — `~/gilbahat`
 
